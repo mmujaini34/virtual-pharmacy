@@ -11,7 +11,7 @@ const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#
 const canvas=$('c'),touch=matchMedia('(pointer:coarse)').matches,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('ph2-'+k));localStorage.setItem('ph2-'+k,JSON.stringify(v))}catch{return null}};
 let lite=store('lite')??false;
-const ren=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+const ren=(()=>{try{return new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'})}catch(e){$('load').hidden=true;$('loadt').textContent='هذا المتصفح ما يدعم الرسوم ثلاثية الأبعاد. جرب Chrome أو Safari محدّث.';throw e}})();
 // AgX with a little more contrast and colour
 T.ShaderChunk.tonemapping_pars_fragment=T.ShaderChunk.tonemapping_pars_fragment.replace('color = agxDefaultContrastApprox( color );','color = agxDefaultContrastApprox( color );color=pow(max(color,vec3(0.)),vec3(1.26));color=mix(vec3(dot(color,vec3(.2126,.7152,.0722))),color,1.12);');
 ren.toneMapping=T.AgXToneMapping;ren.toneMappingExposure=1.2;ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFShadowMap;
@@ -98,7 +98,7 @@ const view=f=>{f();bar();stickVis()};
 // ---------- people: loading, walking in, sitting, leaving
 let seq=0;
 // Everything that makes the picture stop (download, decode, shaders, upload) happens before a person is needed, one small step per frame.
-const nf=()=>new Promise(r=>document.hidden?setTimeout(r,30):requestAnimationFrame(()=>setTimeout(r,0))),WRT=new T.WebGLRenderTarget(16,16,{type:T.HalfFloatType}),WCAM=new T.PerspectiveCamera(50,1,.05,20);WCAM.position.set(0,1.1,-1.6);WCAM.lookAt(0,1,0);
+const nf=()=>new Promise(r=>{const t=setTimeout(r,60);if(!document.hidden)requestAnimationFrame(()=>{clearTimeout(t);setTimeout(r,0)})}),WRT=new T.WebGLRenderTarget(16,16,{type:T.HalfFloatType}),WCAM=new T.PerspectiveCamera(50,1,.05,20);WCAM.position.set(0,1.1,-1.6);WCAM.lookAt(0,1,0);
 const ready=new Set,preps={};let chain=Promise.resolve();
 const into=(t,f)=>{ren.setRenderTarget(t);try{return f()}finally{ren.setRenderTarget(null)}};
 const showAll=p=>{const h=[];p.root.traverse(o=>{if(!o.visible){h.push(o);o.visible=true}});return()=>h.forEach(o=>o.visible=false)};
