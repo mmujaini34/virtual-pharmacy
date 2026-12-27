@@ -2,7 +2,6 @@ import * as T from 'three';
 import {loadRoom,face,ctex,product} from './room.js';
 import {loadPerson,asset,forget} from './people.js';
 import {calculator} from './calc.js';
-import {voice} from './voice.js';
 import {contents} from './props.js';
 import {CASES,DRUGS,SKILLS,LEVELS,PEOPLE,KIDS,DOCS,EVENTS,PUSH} from './cases.js';
 import {reply,nudge,FACE} from './rafiq.js';
@@ -73,15 +72,14 @@ let AC=null,snd=true;const ac=()=>{if(!AC){try{AC=new(self.AudioContext||self.we
 const tone=(f,t=0,l=.4,v=.07,ty='sine')=>{if(!AC||!snd)return;const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+t;o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+.01);g.gain.exponentialRampToValueAtTime(.0004,s+l);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+l+.05)};
 const swish=(v=.10,l=.16,f=2400)=>{if(!AC||!snd)return;const b=AC.createBuffer(1,AC.sampleRate*l,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/d.length);const s=AC.createBufferSource(),q=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;q.type='bandpass';q.frequency.value=f;g.gain.value=v;s.connect(q).connect(g).connect(AC.destination);s.start()};
 const fx={door(){tone(784,0,.7);tone(622,.22,.9)},paper(){swish(.14,.22,3200)},box(){swish(.16,.08,700);tone(140,0,.09,.12)},beep(){tone(1760,0,.09,.05,'square')},ring(){for(const t of[0,.12,.24,.36])tone(t%.24?480:440,t,.14,.06);},good(){[523,659,784].forEach((f,i)=>tone(f,i*.11,.5))},soft(){tone(587,0,.35,.05);tone(784,.12,.5,.05)},pop(){tone(880,0,.08,.05);tone(1320,.07,.12,.04)},bad(){tone(233,0,.5,.09);tone(185,.18,.7,.09)}};
-$('snd').onclick=e=>{snd=!snd;e.currentTarget.textContent=snd?'صوت':'صامت';e.currentTarget.setAttribute('aria-pressed',snd);if(!snd)voice.stop();if(AC?.hum)AC.hum.gain.value=snd?.05:0};
+$('snd').onclick=e=>{snd=!snd;e.currentTarget.textContent=snd?'صوت':'صامت';e.currentTarget.setAttribute('aria-pressed',snd);if(AC?.hum)AC.hum.gain.value=snd?.05:0};
 // ---------- ui helpers
 let tt;const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2800)};
 let ct,cres;const capOff=()=>{$('cap').hidden=true;stickVis()};
-const whoIs=p=>{const n=p?.name,a=PEOPLE[n];return a?{sex:a[1],age:a[2],k:Object.keys(PEOPLE).indexOf(n)}:n=='drf'?{sex:'f',age:42,k:1}:KIDS[n]?{sex:KIDS[n][1],age:6}:{sex:'m',age:45,k:3}};
-const talk=(who,text,p,stay)=>new Promise(r=>{clearTimeout(ct);cres?.();cres=r;const c=$('cap');c.hidden=false;stickVis();c.classList.toggle('hi',!!callOn);c.children[0].textContent=who;c.children[1].textContent=text;if(p)p.talking=true;let over=false;const end=()=>{if(over)return;over=true;if(p)p.talking=false;if(cres===r)cres=null;r()},close=()=>{if(over||cres!==r)return;end();if(!stay)ct=setTimeout(capOff,2600)};const t0=performance.now(),read=self.FAST?10:Math.min(7000,900+text.length*56);
- if(snd&&voice.on&&voice.has&&!self.FAST){voice.speak(text,whoIs(p)).then(ok=>{if(over||cres!==r)return;clearTimeout(ct);ct=setTimeout(close,Math.max(ok?250:0,(ok?1200:read)-(performance.now()-t0)))});ct=setTimeout(close,Math.max(9000,read*2.6))}else ct=setTimeout(close,read);
- c.onclick=()=>{clearTimeout(ct);voice.stop();if(!stay)capOff();end()}});
-const hush=()=>{clearTimeout(ct);voice.stop();$('cap').hidden=true;if(cur)cur.talking=false;const f=cres;cres=null;f?.()};
+const talk=(who,text,p,stay)=>new Promise(r=>{clearTimeout(ct);cres?.();cres=r;const c=$('cap');c.hidden=false;stickVis();c.classList.toggle('hi',!!callOn);c.children[0].textContent=who;c.children[1].textContent=text;if(p)p.talking=true;let over=false;const end=()=>{if(over)return;over=true;if(p)p.talking=false;if(cres===r)cres=null;r()},close=()=>{if(over||cres!==r)return;end();if(!stay)ct=setTimeout(capOff,2600)};const read=self.FAST?10:Math.min(7000,900+text.length*56);
+ ct=setTimeout(close,read);
+ c.onclick=()=>{clearTimeout(ct);if(!stay)capOff();end()}});
+const hush=()=>{clearTimeout(ct);$('cap').hidden=true;if(cur)cur.talking=false;const f=cres;cres=null;f?.()};
 const sheet=(h,cls='')=>{const s=$('sheet');s.className=cls;s.innerHTML=h||'';s.hidden=!h;s.scrollTop=0;$('bar').hidden=!!h;$('chatb').classList.toggle('up',!!h);$('chatb').classList.toggle('off',cls=='full');stickVis();return s};
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const on=(s,f)=>$('sheet').querySelectorAll(s).forEach((b,i)=>b.onclick=()=>f(b,i));
@@ -227,7 +225,7 @@ function home(){clearShop();sheet();calc.show(false);$('chat').hidden=true;$('ch
 const HOME=()=>innerWidth<innerHeight?{x:.15,z:3.9,yaw:Math.PI+.12,pitch:-.20}:{x:-1.75,z:4.0,yaw:Math.PI-.46,pitch:-.1};
 $('name').value=store('name')||'';$('lv').querySelectorAll('button').forEach(b=>b.onclick=()=>{level=+b.dataset.l;$('lv').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
 $('b1').onclick=()=>{player=$('name').value.trim().slice(0,40);if(!player){$('nerr').textContent='اكتب اسمك أول، عشان ينكتب في الشهادة.';$('name').focus();return}$('nerr').textContent='';store('name',player);startRound()};$('name').onkeydown=e=>{if(e.key=='Enter')$('b1').click()};$('b2').onclick=pickCase;
-const qt=()=>{$('ql').textContent='الجودة: '+(lite?'خفيفة':'عالية')};qt();voice.on=store('voice')??true;const vt=()=>{$('vl').textContent='أصوات الشخصيات: '+(!voice.has?'ما في صوت عربي على جهازك':voice.on?'تعمل':'مغلقة');$('vl').disabled=!voice.has};vt();addEventListener('voices',vt);$('vl').onclick=()=>{voice.on=!voice.on;store('voice',voice.on);vt();if(voice.on)voice.speak('هلا، تفضل.',{sex:'m',age:40})};$('ql').onclick=()=>{lite=!lite;store('lite',lite);setDpr();key.castShadow=!lite;resize();qt()};
+const qt=()=>{$('ql').textContent='الجودة: '+(lite?'خفيفة':'عالية')};qt();$('ql').onclick=()=>{lite=!lite;store('lite',lite);setDpr();key.castShadow=!lite;resize();qt()};
 $('quit').onclick=async()=>{if(!S&&!cur)return home();const was=$('sheet').hidden;if(!was)return toast('خلص هالخطوة أول، بعدها تقدر تنهي');const v=await choose('تنهي الجولة؟',[['إيه، ارجع للرئيسية',1],['لا، أكمل',0]],{keep:1,sub:'نتيجة هذي الجولة ما بتنحسب.'});if(v)home();else bar()};
 // ---------- رفيق
 let nudgeAt=1e15;const msgs=[];function chatLine(t,mine){msgs.push([t,mine]);const m=document.createElement('p');m.className=mine?'me':'';m.textContent=t;$('msgs').append(m);$('msgs').scrollTop=1e6}
