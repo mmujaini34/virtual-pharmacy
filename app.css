@@ -83,4 +83,8 @@ body:has(#calc:not([hidden])) #chatb{display:none}
 #go .row.q{gap:18px;justify-content:flex-start}#go .row.q button,#ql,#dn{flex:none!important;width:auto;background:none;text-decoration:underline;text-underline-offset:4px;padding:8px 0;font-size:14px;font-weight:500;min-height:40px;margin:0}
 #start h1,#lead{text-shadow:0 1px 12px #0b1d1c,0 0 3px #0b1d1c}
 
+#sheet .opts.tri{grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0 10px}#sheet .opts.tri button{text-align:center;padding:8px 4px;font-size:15px}#sheet .fq{margin:8px 0 0}
+
+.lg{margin:0 0 8px;font-size:15px;line-height:1.5}.lg p,#sheet .lg p{margin:0 0 6px;padding:7px 11px;border-radius:12px;background:#ffffff14;width:fit-content;max-width:92%}.lg .me,#sheet .lg .me{background:#1c6b68;margin-inline-start:auto}.lg b{color:var(--acc);font-size:13px}
+
 #pwa{display:flex;align-items:center;gap:12px;flex-wrap:wrap}#pwa p{margin:6px 0}
