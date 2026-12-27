@@ -146,7 +146,7 @@ export const CASES=[
  yes:'واضح، الأسماء متشابهة وبنتبه وأنا أسحبه',nos:['لا، هذا دواء ضغط وبيطيح ضغطه','لا، نبدله بهيدرالازين'],again:'لا، ركز في الاسم: هيدروكسيزين للحكة.',
  teach:[['يسبب نعاس، فلا تسوق وأنت تحس بخمول',1],['خذه في الليل قبل النوم',1],['زيد الجرعة لو الحكة ما راحت',0],['خذه الصبح قبل الدوام',0]],
  good:'نام المريض وراحت الحكة، وعرف إنه ما يسوق وهو نعسان.',harm:'أخذ المريض دواء ضغط بدل دواء الحكة، فداخ وطاح في الشغل.',ret:'دخت وطحت في الشغل من الحبوب، والحكة على حالها!',
- why:'hydrOXYzine للحكة وhydrALAZINE للضغط. الاسمان في قائمة FDA للأسماء المتشابهة، ومحطوطين جنب بعض على الرف.',src:['FDA: الأسماء المتشابهة','https://www.fda.gov/drugs/medication-errors-related-cder-regulated-drug-products/fda-name-differentiation-project']})},
+ why:'hydrOXYzine للحكة وhydrALAZINE للضغط. الاسمان في قائمة FDA للأسماء المتشابهة. الأول في قسم الحساسية، والثاني في قسم القلب والضغط.',src:['FDA: الأسماء المتشابهة','https://www.fda.gov/drugs/medication-errors-related-cder-regulated-drug-products/fda-name-differentiation-project']})},
 {id:'childok',lv:2,type:'وصفة سليمة: جرعة طفل',who:['huda','shamsa','noor'],kid:1,make:r=>{const w=pick(r,[10,12,14,16]),c=vol(w),mg=c*24;return{drug:'PAS',v:'give',kidAge:'سنتان ونصف',lab:{a:c,p:4,d:3,u:'مل'},
  rx:{drug:'Paracetamol 120 mg/5 mL suspension',sig:`${c} mL every 6 hours when needed, 3 days`,ar:`${c} مل كل 6 ساعات عند الحاجة لمدة 3 أيام`,qty:'1 × 100 mL',dx:'حرارة'},
  file:{allergy:NA,meds:NM,cond:NC,labs:'الحرارة 38.5',wt:w+' كجم (اليوم)'},
