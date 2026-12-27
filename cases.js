@@ -7,7 +7,7 @@ export const LEVELS={1:'سهل',2:'متوسط',3:'صعب',4:'صعب جدًا'};
 export const SKILLS={rx:'قراءة الوصفة والملف',ask:'سؤال المريض',decide:'قرار الصرف',pick:'سحب الدواء والصلاحية',label:'ملصق الجرعة',teach:'إرشاد المريض',doc:'مناقشة الطبيب',event:'المواقف المفاجئة'};
 export const PEOPLE={salim:['سالم','m',71],nasser:['ناصر','m',58],khalid:['خالد','m',41],rajesh:['راجيش','m',38],yusuf:['يوسف','m',27],hamood:['حمود','m',46],imran:['عمران','m',52],zuwaina:['سارة','f',66],fatma:['فاطمة','f',63],aisha:['عائشة','f',47],huda:['هدى','f',34],maryam:['مريم','f',29],shamsa:['شمسة','f',39],noor:['نور','f',24]};
 export const KIDS={omar:['عمر','m'],reem:['ريم','f']};
-export const DOCS={drm:['د. حمد','m'],drf:['د. ليلى','f']};
+export const DOCS={drm:['د. حمد','m'],drf:['د. منى','f']};
 const DM='https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=';
 const NA='لا توجد حساسية مسجلة',NM='لا يوجد',NC='لا يوجد',NL='لا توجد تحاليل حديثة';
 const pick=(r,a)=>a[r()*a.length|0],num=(r,a,b)=>a+Math.floor(r()*(b-a+1));
