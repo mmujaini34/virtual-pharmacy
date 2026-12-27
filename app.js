@@ -2,6 +2,7 @@ import * as T from 'three';
 import {loadRoom,face,ctex,product} from './room.js';
 import {loadPerson,asset,forget} from './people.js';
 import {DQ} from './talk.js';
+import {rxRows,DX} from './rx.js';
 import {calculator} from './calc.js';
 import {contents} from './props.js';
 import {CASES,DRUGS,SKILLS,LEVELS,PEOPLE,KIDS,DOCS,EVENTS,PUSH} from './cases.js';
@@ -51,13 +52,13 @@ let H=null,TR=null,inside=null;const spin={y:0,x:0,ty:0,tx:0};
 const fmt=d=>String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();const now=new Date(),mon=n=>new Date(now.getFullYear(),now.getMonth()+n,1);
 function boxInfo(i){const b=room.R.bx.list[i],p=b[0];let m=8+((i*37)%26);const front=b[3]>room.R.shelf.z-.03-b[6]/2-.03;if(p==20)m=front?-2:14;return{i,p,x:b[1],y:b[2],z:b[3],w:b[4],h:b[5],d:b[6],m,exp:fmt(mon(m)),lot:'A'+(1000+(i*733)%8999),old:m<0}}
 function dress(o){[['s',o.d,o.h],['s',o.d,o.h],['t',o.w,o.d],['t',o.w,o.d],['f',o.w,o.h],['f',o.w,o.h]].forEach(([k,w,h],i)=>{const b=bmats[i];b.c.width=Math.round(w*7000);b.c.height=Math.round(h*7000);face(b.g,0,0,b.c.width,b.c.height,o.p,k,o);b.t.dispose();b.t.needsUpdate=true});held.scale.set(o.w,o.h,o.d)}
-function drawRx(c){const{g}=PA,W=1024;g.save();g.fillStyle='#fdfcf7';g.fillRect(0,0,W,1448);g.fillStyle='#1c6b68';g.fillRect(0,0,W,20);g.textBaseline='alphabetic';g.fillStyle='#173b3a';g.direction='rtl';g.textAlign='right';g.font='700 62px '+F;g.fillText('وصفة طبية',W-60,120);g.font='500 34px '+F;g.fillText('رقم الوصفة '+c.rxNo,W-60,172);g.textAlign='left';g.fillText(now.toLocaleDateString('en-GB'),60,120);
+function drawRx(c){const{g}=PA,W=1024;g.save();g.fillStyle='#fdfcf7';g.fillRect(0,0,W,1448);g.fillStyle='#1c6b68';g.fillRect(0,0,W,20);g.textBaseline='alphabetic';g.direction='ltr';g.textAlign='left';g.fillStyle='#173b3a';g.font='700 62px '+F;g.fillText('Prescription',60,120);g.font='500 34px '+F;g.fillText('Rx No. '+c.rxNo,60,172);g.textAlign='right';g.fillText(now.toLocaleDateString('en-GB'),W-60,120);g.textAlign='left';
  g.strokeStyle='#1c6b6855';g.lineWidth=3;const ln=y=>{g.beginPath();g.moveTo(60,y);g.lineTo(W-60,y);g.stroke()};ln(205);
- const kv=(k,v,y,s=44)=>{g.textAlign='right';g.font='500 34px '+F;g.fillStyle='#5a6a69';g.fillText(k,W-60,y);g.font=`600 ${s}px `+F;g.fillStyle='#14262a';g.fillText(v,W-250,y+2,W-310)};
- kv('المريض',c.pname||c.name,270);kv('العمر',c.pname?c.kidAge:c.age+' سنة، '+c.sex,335);kv('التشخيص',c.rx.dx,400);ln(440);
- g.direction='ltr';g.textAlign='left';g.fillStyle='#1c6b68';g.font='italic 700 120px Georgia,serif';g.fillText('Rx',60,565);
- const wrap=(t,x,y,mw,lh,f,dir)=>{g.font=f;const w=t.split(' ');let l='';for(const k of w){if(g.measureText(l+k).width>mw){g.fillText(l,x,y);y+=lh;l=''}l+=k+' '}g.fillText(l,x,y);return y+lh};
- g.fillStyle='#10242b';let y=wrap(c.rx.drug,60,665,W-120,66,'700 56px '+F);y=wrap(c.rx.sig,60,y+14,W-120,60,'500 48px '+F);g.direction='rtl';g.textAlign='right';y=wrap(c.rx.ar,W-60,y+22,W-120,60,'600 46px '+F);g.direction='ltr';g.textAlign='left';g.font='600 44px '+F;g.fillText('Qty: '+c.rx.qty,60,y+30);
+ const kv=(k,v,y,s=44)=>{g.font='500 34px '+F;g.fillStyle='#5a6a69';g.fillText(k,60,y);do g.font=`600 ${s}px `+F;while(g.measureText(v).width>W-350&&(s-=2)>24);g.fillStyle='#14262a';g.fillText(v,290,y+2)};
+ kv('Patient',c.pname||c.name,270);kv('Age',c.pname?parseInt(c.kidAge)+' years, '+c.file.wt.match(/[\d.]+/)[0]+' kg':c.age+' years, '+(PEOPLE[c.pid]?.[1]=='f'||c.sex=='أنثى'?'female':'male'),335);kv('Diagnosis',DX[c.rx.dx]||c.rx.dx,400);ln(440);
+ g.fillStyle='#1c6b68';g.font='italic 700 120px Georgia,serif';g.fillText('Rx',60,565);
+ let y=665;{const n=c.rx.drug.split(' ');g.fillStyle='#10242b';let l='';g.font='700 56px '+F;for(const k of n){if(g.measureText(l+k).width>W-120){g.fillText(l,60,y);y+=62;l=''}l+=k+' '}g.fillText(l,60,y)}
+ y=Math.max(y+100,790);for(const[k,v]of rxRows(c.rx)){kv(k,v,y,46);y+=88}
  ln(1180);g.strokeStyle='#1f3f8f';g.lineWidth=5;g.beginPath();const s=c.id.length;g.moveTo(90,1300);for(let i=0;i<9;i++)g.quadraticCurveTo(110+i*34,1300-70*Math.abs(Math.sin(i*1.7+s)),126+i*34,1300+14*Math.sin(i*2.3+s));g.stroke();g.fillStyle='#5a6a69';g.font='500 32px '+F;g.fillText('Doctor signature',90,1370);
  g.save();g.translate(800,1290);g.rotate(-.18);g.strokeStyle='#1c6b68aa';g.lineWidth=5;g.beginPath();g.arc(0,0,92,0,7);g.stroke();g.beginPath();g.arc(0,0,74,0,7);g.stroke();g.fillStyle='#1c6b68cc';g.textAlign='center';g.direction='rtl';g.font='700 34px '+F;g.fillText('للتدريب',0,-4);g.fillText('فقط',0,36);g.restore();g.restore();PA.t.needsUpdate=true}
 
@@ -288,7 +289,7 @@ const rc=new T.Raycaster(),v2=new T.Vector2();const inv=(w,h,d,x,y,z)=>{const m=
 const hb={fridge:inv(.62,1.9,.76,3.19,1,-1.82),file:inv(.6,.42,.12,-.92,1.28,1.06),phone:inv(.26,.14,.26,1.02,1.05,1),give:inv(.42,.16,.3,.42,1.05,1.02),rx:inv(.2,.06,.26,-.1,1.01,1),ask:inv(.6,1.7,.5,0,.85,1.8)};
 function hit(e){if(H||paperOn||focus)return focus||paperOn?(()=>act.counter()):null;v2.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);rc.setFromCamera(v2,cam);let b=null,d=4.6;for(const k in hb){if(k=='rx'&&!paper.visible)continue;if(S.disc&&(k=='phone'||k=='give'||k=='fridge')||k=='fridge'&&fr)continue;const r=rc.intersectObject(hb[k])[0];if(r&&r.distance<d){d=r.distance;b=()=>act[k]()}}
  if(!S.disc){const r=rc.intersectObject(room.boxes)[0];if(r&&r.distance<d+(b&&room.R.bx.list[r.faceIndex/12|0][0]>=24&&fr?.8:0)&&r.distance<3.6){const i=r.faceIndex/12|0;b=()=>take(i,r.distance)}}return b}
-function take(i,d){const o=boxInfo(i);if(o.p>=24&&o.p<30&&!fr)return act.fridge();if(d>2.15&&!pan&&!fr){me.x=o.x;return view(()=>go.shelf(cl(o.x,-2.2,2.2)))}if(o.p>=24){toast(product(o.p).ar+': ليس دواء مطلوب الآن');return}room.hide(i,true);H=o;dress(o);spin.y=-.9;spin.x=.5;spin.ty=-.32;spin.tx=.12;held.visible=true;held.position.set(o.x,o.y+o.h/2,o.z);held.quaternion.identity();fx.box();bar();stickVis();if(!store('tip2')){store('tip2',1);toast('لف العلبة بإصبعك، وشوف التركيز وتاريخ EXP')}}
+function take(i,d){const o=boxInfo(i);if(o.p>=24&&o.p<30&&!fr)return act.fridge();if(d>2.15&&!pan&&!fr){me.x=o.x;return view(()=>go.shelf(cl(o.x,-2.2,2.2)))}if(o.p>=24){toast(product(o.p).en+': ليس دواء مطلوب الآن');return}room.hide(i,true);H=o;dress(o);spin.y=-.9;spin.x=.5;spin.ty=-.32;spin.tx=.12;held.visible=true;held.position.set(o.x,o.y+o.h/2,o.z);held.quaternion.identity();fx.box();bar();stickVis();if(!store('tip2')){store('tip2',1);toast('لف العلبة بإصبعك، وشوف التركيز وتاريخ EXP')}}
 {const s=$('stick'),n=s.firstElementChild;let id=null;const mv=e=>{if(e.pointerId!==id)return;const r=s.getBoundingClientRect(),x=(e.clientX-r.left-r.width/2)/(r.width/2),y=(e.clientY-r.top-r.height/2)/(r.height/2),l=Math.max(1,Math.hypot(x,y));st.x=x/l;st.y=y/l;n.style.transform=`translate(${st.x*32}px,${st.y*32}px)`};s.addEventListener('pointerdown',e=>{id=e.pointerId;s.setPointerCapture(id);mv(e)});s.addEventListener('pointermove',mv);const x=()=>{id=null;st.x=st.y=0;n.style.transform=''};s.addEventListener('pointerup',x);s.addEventListener('pointercancel',x)}
 // ---------- frame
 const damp=T.MathUtils.damp;let lastT=performance.now(),slow=0,frn=0,bob=0,tick=0,ddt=0;
