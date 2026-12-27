@@ -1,0 +1,6 @@
+const d=document.createElement('div');d.id='pwa';d.innerHTML='<p id="off"></p><button id="ins" type="button" hidden>ثبتها على جهازك</button>';document.getElementById('log').before(d);
+const off=document.getElementById('off'),ins=document.getElementById('ins'),app=matchMedia('(display-mode:standalone)').matches||navigator.standalone,ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1);
+const ready=()=>{off.textContent='جاهزة للعب بدون نت.'+(app?'':ios?' للتثبيت: زر المشاركة، ثم إضافة إلى الشاشة الرئيسية.':'')};
+let pr=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();pr=e;ins.hidden=false});ins.onclick=async()=>{if(!pr)return;pr.prompt();await pr.userChoice;pr=null;ins.hidden=true};addEventListener('appinstalled',()=>ins.hidden=true);
+if('serviceWorker'in navigator){navigator.serviceWorker.addEventListener('message',e=>{if(e.data.ready)ready();else if(e.data.pct!=null)off.textContent=`تحميل النسخة بدون نت: ${e.data.pct}%`});
+ navigator.serviceWorker.register('sw.js').then(r=>{if(r.active&&!r.installing)ready();r.addEventListener('updatefound',()=>{const w=r.installing;w?.addEventListener('statechange',()=>{if(w.state=='redundant'&&!r.active)off.textContent='ما اكتمل التحميل. افتحها مرة ثانية والنت شغال.'})})}).catch(()=>{});navigator.storage?.persist?.().catch(()=>{})}
